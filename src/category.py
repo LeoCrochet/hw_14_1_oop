@@ -8,6 +8,11 @@ if TYPE_CHECKING:
     from src.product import Product
 
 
+def _format_price(price: float) -> str:
+    """Отформатировать цену без лишнего хвоста ``.0`` у целых значений."""
+    return str(int(price)) if float(price).is_integer() else str(price)
+
+
 class Category:
     """Категория товаров интернет-магазина."""
 
@@ -35,3 +40,11 @@ class Category:
         """Добавить товар в приватный список товаров категории."""
         self.__products.append(product)
         Category.product_count += 1
+
+    @property
+    def products(self) -> str:
+        """Вернуть все товары категории одной строкой по заданному шаблону."""
+        return "".join(
+            f"{product.name}, {_format_price(product.price)} руб. Остаток: {product.quantity} шт.\n"
+            for product in self.__products
+        )
