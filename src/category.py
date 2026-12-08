@@ -13,7 +13,6 @@ class Category:
 
     name: str
     description: str
-    products: list[Product]
 
     category_count: int = 0
     product_count: int = 0
@@ -27,7 +26,12 @@ class Category:
         """Инициализировать категорию и обновить общие счётчики."""
         self.name = name
         self.description = description
-        self.products = products
+        self.__products: list[Product] = list(products)
 
         Category.category_count += 1
         Category.product_count += len(products)
+
+    def add_product(self, product: Product) -> None:
+        """Добавить товар в приватный список товаров категории."""
+        self.__products.append(product)
+        Category.product_count += 1
