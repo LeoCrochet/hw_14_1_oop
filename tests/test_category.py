@@ -5,7 +5,7 @@ from src.product import Product
 
 
 def test_category_init_sets_all_fields(product_one: Product, product_two: Product) -> None:
-    """Проверить, что название, описание и список товаров сохранены."""
+    """Проверить, что название и описание сохранены, а товары доступны через геттер."""
     category = Category(
         name="Смартфоны",
         description="Смартфоны для повседневного использования",
@@ -14,25 +14,62 @@ def test_category_init_sets_all_fields(product_one: Product, product_two: Produc
 
     assert category.name == "Смартфоны"
     assert category.description == "Смартфоны для повседневного использования"
-    assert isinstance(category.products, list)
-    assert len(category.products) == 2
-    assert category.products == [product_one, product_two]
+    assert isinstance(category.products, str)
+    assert category.products.count("\n") == 2
 
 
-def test_category_products_contain_product_instances(product_one: Product) -> None:
-    """В списке товаров должны лежать именно объекты Product."""
+def test_category_products_private(product_one: Product) -> None:
+    """Прямой доступ к приватному атрибуту списка товаров недоступен."""
     category = Category(name="Смартфоны", description="Описание", products=[product_one])
 
-    assert all(isinstance(item, Product) for item in category.products)
+    assert not hasattr(category, "products") or isinstance(category.products, str)
+    assert hasattr(category, "_Category__products")
+
+
+def test_category_products_getter_format(product_one: Product) -> None:
+    """Геттер возвращает строку строго по шаблону для каждого товара."""
+    category = Category(name="Смартфоны", description="Описание", products=[product_one])
+
+    expected = "Samsung Galaxy S23 Ultra, 180000 руб. Остаток: 5 шт.\n"
+    assert category.products == expected
+
+
+def test_category_products_getter_multiple(product_one: Product, product_two: Product) -> None:
+    """Строка содержит все товары категории в порядке добавления."""
+    category = Category(name="Смартфоны", description="Описание", products=[product_one, product_two])
+
+    expected = "Samsung Galaxy S23 Ultra, 180000 руб. Остаток: 5 шт.\n" "Iphone 15, 210000 руб. Остаток: 8 шт.\n"
+    assert category.products == expected
 
 
 def test_category_with_empty_product_list() -> None:
     """Пустая категория допустима и не увеличивает product_count."""
     category = Category(name="Пустая", description="Пока без товаров", products=[])
 
-    assert category.products == []
+    assert category.products == ""
     assert Category.category_count == 1
     assert Category.product_count == 0
+
+
+def test_add_product_appends_and_returns_none(product_one: Product, product_two: Product) -> None:
+    """add_product добавляет товар и ничего не возвращает."""
+    category = Category(name="Смартфоны", description="Описание", products=[product_one])
+
+    result = category.add_product(product_two)
+
+    assert result is None
+    assert category._Category__products == [product_one, product_two]
+    assert "Iphone 15" in category.products
+
+
+def test_add_product_increments_product_count(product_one: Product, product_two: Product) -> None:
+    """add_product увеличивает класс-атрибут product_count на 1."""
+    category = Category(name="Смартфоны", description="Описание", products=[product_one])
+    assert Category.product_count == 1
+
+    category.add_product(product_two)
+
+    assert Category.product_count == 2
 
 
 def test_category_count_after_one_category(product_one: Product, product_two: Product) -> None:
